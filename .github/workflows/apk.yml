@@ -19,12 +19,21 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Grant gradlew permission
-        run: chmod +x android/gradlew || true
+      - name: Accept all Android SDK licenses
+        run: |
+          yes | sdkmanager --licenses || true
+          mkdir -p "$ANDROID_HOME/licenses"
+          yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses || true
 
       - name: Build Debug APK
         working-directory: android
-        run: gradle assembleDebug --stacktrace
+        run: |
+          if [ -f "./gradlew" ]; then
+            chmod +x ./gradlew
+            ./gradlew assembleDebug --stacktrace
+          else
+            gradle assembleDebug --stacktrace
+          fi
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
